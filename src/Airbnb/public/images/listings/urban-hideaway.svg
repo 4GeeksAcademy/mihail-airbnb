@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <rect width="1200" height="800" fill="#2f3347"/>
+  <rect y="500" width="1200" height="300" fill="#1f2231"/>
+  <rect x="120" y="210" width="180" height="400" fill="#59607d"/>
+  <rect x="340" y="140" width="220" height="470" fill="#6a7291"/>
+  <rect x="600" y="240" width="190" height="370" fill="#515875"/>
+  <rect x="820" y="180" width="230" height="430" fill="#687090"/>
+  <g fill="#ffd76a">
+    <rect x="160" y="260" width="26" height="26"/>
+    <rect x="390" y="220" width="26" height="26"/>
+    <rect x="650" y="300" width="26" height="26"/>
+    <rect x="900" y="250" width="26" height="26"/>
+  </g>
+  <text x="70" y="740" font-size="58" fill="#f2f3ff" font-family="Arial">Urban Hideaway</text>
+</svg>

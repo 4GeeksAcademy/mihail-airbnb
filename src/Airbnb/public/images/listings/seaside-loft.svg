@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffd8b2"/>
+      <stop offset="100%" stop-color="#8bd6ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+  <rect y="430" width="1200" height="370" fill="#41a9df"/>
+  <circle cx="980" cy="140" r="70" fill="#fff3ce"/>
+  <rect x="150" y="360" width="420" height="210" rx="20" fill="#f8f4ee"/>
+  <rect x="190" y="400" width="120" height="80" rx="8" fill="#9ed1f4"/>
+  <rect x="340" y="400" width="120" height="80" rx="8" fill="#9ed1f4"/>
+  <text x="60" y="740" font-size="58" fill="#fff" font-family="Arial">Seaside Loft</text>
+</svg>

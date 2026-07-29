@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffd4db"/>
+      <stop offset="100%" stop-color="#ffeac4"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#g)"/>
+  <rect x="120" y="350" width="960" height="260" rx="26" fill="#fbfaf6"/>
+  <rect x="180" y="410" width="180" height="120" rx="10" fill="#d4ebff"/>
+  <rect x="400" y="410" width="180" height="120" rx="10" fill="#d4ebff"/>
+  <rect x="620" y="410" width="180" height="120" rx="10" fill="#d4ebff"/>
+  <path d="M110 630h980v90H110z" fill="#d6be93"/>
+  <path d="M930 220c32 40 50 74 54 104" stroke="#2a7d52" stroke-width="16" fill="none"/>
+  <path d="M966 216l-80 38M968 216l76 34M966 216l-4 86" stroke="#3ea66b" stroke-width="12"/>
+  <text x="70" y="740" font-size="58" fill="#6b5951" font-family="Arial">Palm Mansion</text>
+</svg>

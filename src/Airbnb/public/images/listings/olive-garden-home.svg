@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="olive" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f6edcf"/>
+      <stop offset="100%" stop-color="#d8e7b0"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#olive)"/>
+  <rect x="180" y="360" width="820" height="260" rx="18" fill="#f8f5ec"/>
+  <rect x="240" y="420" width="170" height="100" rx="8" fill="#d1e4b5"/>
+  <rect x="450" y="420" width="170" height="100" rx="8" fill="#d1e4b5"/>
+  <rect x="660" y="420" width="170" height="100" rx="8" fill="#d1e4b5"/>
+  <circle cx="170" cy="290" r="70" fill="#8eb163"/>
+  <circle cx="1030" cy="300" r="76" fill="#87aa5b"/>
+  <text x="70" y="740" font-size="58" fill="#5e623e" font-family="Arial">Olive Garden Home</text>
+</svg>

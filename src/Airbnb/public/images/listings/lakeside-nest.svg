@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c7eeff"/>
+      <stop offset="100%" stop-color="#5bb6de"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#lake)"/>
+  <polygon points="120,460 320,220 520,460" fill="#7e9cc3"/>
+  <polygon points="430,460 670,170 930,460" fill="#5f7ca3"/>
+  <rect y="460" width="1200" height="340" fill="#2f8ec0"/>
+  <path d="M180 620c100 40 180 40 280 0 80 38 160 38 240 0 80 34 170 40 320 2" stroke="#9ee4ff" stroke-width="10" fill="none"/>
+  <text x="70" y="740" font-size="58" fill="#e8fbff" font-family="Arial">Lakeside Nest</text>
+</svg>

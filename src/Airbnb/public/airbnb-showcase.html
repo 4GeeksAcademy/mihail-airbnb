@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Airbnb Work Showcase</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <style>
+      :root {
+        --bg: #fff8f2;
+        --surface: #ffffff;
+        --text: #1f1f1b;
+        --muted: #6a665f;
+        --border: #ece8e2;
+        --brand: #ff385c;
+        --brand-soft: #ffe3da;
+        --shadow: 0 12px 40px rgba(46, 35, 27, 0.08);
+      }
+
+      body.dark-theme {
+        --bg: #12151a;
+        --surface: #1b2128;
+        --text: #f2f5f7;
+        --muted: #a7b2bc;
+        --border: #2d3844;
+        --brand: #ff5b7d;
+        --brand-soft: #2c1f24;
+        --shadow: 0 12px 40px rgba(0, 0, 0, 0.38);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: "Avenir Next", "Segoe UI", sans-serif;
+        background: radial-gradient(circle at 20% -20%, #ffd8ca 0%, transparent 40%),
+          radial-gradient(circle at 90% 0%, #ffeec7 0%, transparent 35%), var(--bg);
+        color: var(--text);
+      }
+
+      .shell {
+        max-width: 1100px;
+        margin: 0 auto;
+        min-height: 100vh;
+        padding: 14px;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 10px;
+        z-index: 12;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        padding: 10px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(8px);
+      }
+
+      .logo {
+        background: var(--brand);
+        color: #fff;
+        border: 0;
+        border-radius: 999px;
+        padding: 9px 12px;
+        font-weight: 700;
+        letter-spacing: 0.2px;
+        cursor: pointer;
+        transition: transform 0.16s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      }
+
+      .logo:hover {
+        filter: brightness(1.05);
+        transform: translateY(-1px);
+        box-shadow: 0 8px 18px rgba(255, 56, 92, 0.35);
+      }
+
+      .logo:active {
+        transform: translateY(0);
+      }
+
+      .search {
+        flex: 1;
+        height: 40px;
+        border-radius: 999px;
+        border: 1px solid #d9d4ce;
+        padding: 0 14px;
+        outline: none;
+      }
+
+      .search:focus {
+        border-color: var(--brand);
+        box-shadow: 0 0 0 3px #ffd0dc;
+      }
+
+      .menu {
+        width: 40px;
+        height: 40px;
+        border-radius: 999px;
+        border: 1px solid #d9d4ce;
+        background: #fff;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .menu:hover {
+        border-color: #bdb7b0;
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(46, 35, 27, 0.12);
+      }
+
+      .menu:active {
+        transform: translateY(0);
+      }
+
+      .theme-toggle {
+        height: 40px;
+        border-radius: 999px;
+        border: 1px solid #d9d4ce;
+        background: #fff;
+        color: var(--text);
+        padding: 0 12px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .theme-toggle:hover {
+        border-color: #bdb7b0;
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(46, 35, 27, 0.12);
+      }
+
+      .theme-toggle:active {
+        transform: translateY(0);
+      }
+
+      .chips {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        padding: 14px 2px 6px;
+      }
+
+      .chip {
+        border: 1px solid #dad5cf;
+        border-radius: 999px;
+        background: #fff;
+        padding: 8px 13px;
+        white-space: nowrap;
+        color: #5f5a53;
+        cursor: pointer;
+        transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      }
+
+      .chip:hover {
+        border-color: #bdb7b0;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(46, 35, 27, 0.1);
+      }
+
+      .chip.active {
+        background: var(--brand);
+        border-color: var(--brand);
+        color: #fff;
+      }
+
+      .grid-wrap {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 14px;
+        margin-top: 12px;
+      }
+
+      .card {
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        background: var(--surface);
+        padding: 10px;
+        box-shadow: 0 8px 24px rgba(46, 35, 27, 0.05);
+        cursor: pointer;
+        transform: translateY(8px);
+        opacity: 0;
+        animation: rise 0.45s ease forwards;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      }
+
+      .card:hover {
+        transform: translateY(-6px) scale(1.01);
+        border-color: #d9d2ca;
+        box-shadow: 0 18px 36px rgba(46, 35, 27, 0.18);
+      }
+
+      .card:active {
+        transform: translateY(-2px) scale(1);
+      }
+
+      .card:focus-visible {
+        outline: 3px solid #ffb5c4;
+        outline-offset: 2px;
+      }
+
+      .hero {
+        height: 170px;
+        border-radius: 14px;
+        background: #f7f2eb;
+        display: flex;
+        align-items: flex-end;
+        padding: 10px;
+        color: #fff;
+        font-size: 13px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .hero img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.45), transparent 60%);
+      }
+
+      .hero span {
+        position: relative;
+        z-index: 1;
+      }
+
+      .row {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 9px;
+      }
+
+      .title {
+        font-weight: 700;
+      }
+
+      .muted {
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .price {
+        font-size: 14px;
+      }
+
+      .catalog {
+        margin-top: 22px;
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        background: #fff;
+        padding: 12px;
+      }
+
+      .catalog-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .sort {
+        border: 1px solid #d9d4ce;
+        border-radius: 9px;
+        height: 34px;
+        padding: 0 8px;
+      }
+
+      .catalog-content {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+        margin-top: 10px;
+      }
+
+      .map {
+        border: 1px dashed #a59f98;
+        border-radius: 16px;
+        min-height: 200px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #f5f2ef, #ece7e2);
+      }
+
+      #mapCanvas {
+        width: 100%;
+        min-height: 200px;
+        height: 100%;
+      }
+
+      .room-panel {
+        margin-top: 22px;
+        border-radius: 18px;
+        border: 1px solid var(--border);
+        background: #fff;
+        padding: 12px;
+      }
+
+      .gallery {
+        position: relative;
+        border-radius: 14px;
+        background: #f4ece5;
+        background-size: cover;
+        background-position: center;
+        min-height: 210px;
+        display: flex;
+        align-items: flex-end;
+        padding: 10px;
+        color: #fff;
+        text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+      }
+
+      .controls {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        display: flex;
+        gap: 6px;
+      }
+
+      .controls button {
+        border: 1px solid #d7d2cc;
+        background: #fff;
+        border-radius: 10px;
+        padding: 6px 9px;
+        cursor: pointer;
+        transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .controls button:hover {
+        border-color: #bdb7b0;
+        transform: translateY(-1px);
+        box-shadow: 0 6px 12px rgba(46, 35, 27, 0.14);
+      }
+
+      .controls button:active {
+        transform: translateY(0);
+      }
+
+      .amenities {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .amenity {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 8px;
+        font-size: 14px;
+      }
+
+      .booking {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 10px;
+        margin-top: 10px;
+      }
+
+      .guest-row {
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .stepper {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+
+      .stepper button {
+        width: 30px;
+        height: 30px;
+        border-radius: 999px;
+        border: 1px solid #cec8c1;
+        background: #fff;
+        cursor: pointer;
+        transition: transform 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .stepper button:hover {
+        border-color: var(--brand);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 14px rgba(255, 56, 92, 0.2);
+      }
+
+      .stepper button:active {
+        transform: translateY(0);
+      }
+
+      .cta {
+        width: 100%;
+        margin-top: 10px;
+        height: 42px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--brand);
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.16s ease, filter 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .cta:hover {
+        filter: brightness(1.04);
+        transform: translateY(-1px);
+        box-shadow: 0 10px 18px rgba(255, 56, 92, 0.28);
+      }
+
+      .cta:active {
+        transform: translateY(0);
+      }
+
+      .logo:focus-visible,
+      .menu:focus-visible,
+      .theme-toggle:focus-visible,
+      .chip:focus-visible,
+      .controls button:focus-visible,
+      .stepper button:focus-visible,
+      .cta:focus-visible {
+        outline: 3px solid #ffb5c4;
+        outline-offset: 2px;
+      }
+
+      body.dark-theme .topbar {
+        background: rgba(20, 25, 31, 0.88);
+      }
+
+      body.dark-theme .search,
+      body.dark-theme .menu,
+      body.dark-theme .theme-toggle,
+      body.dark-theme .chip,
+      body.dark-theme .sort,
+      body.dark-theme .controls button,
+      body.dark-theme .stepper button {
+        background: #202832;
+        color: var(--text);
+        border-color: #3a4755;
+      }
+
+      body.dark-theme .catalog,
+      body.dark-theme .room-panel,
+      body.dark-theme .drawer,
+      body.dark-theme .amenity,
+      body.dark-theme .booking {
+        background: var(--surface);
+      }
+
+      body.dark-theme .card {
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+      }
+
+      body.dark-theme .card:hover {
+        border-color: #4a5b6d;
+        box-shadow: 0 18px 36px rgba(0, 0, 0, 0.48);
+      }
+
+      body.dark-theme .map {
+        color: #d7dee5;
+        border-color: #4a5a69;
+        background: linear-gradient(135deg, #263241, #1f2a36);
+      }
+
+      body.dark-theme .leaflet-popup-content-wrapper,
+      body.dark-theme .leaflet-popup-tip {
+        background: #202832;
+        color: #f2f5f7;
+      }
+
+      body.dark-theme .drawer-price,
+      body.dark-theme .drawer-amenities ul,
+      body.dark-theme .chip,
+      body.dark-theme .muted {
+        color: var(--muted);
+      }
+
+      body.dark-theme .chip.active,
+      body.dark-theme .cta,
+      body.dark-theme .logo {
+        color: #fff;
+      }
+
+      .backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(20, 20, 20, 0.48);
+        display: none;
+        align-items: stretch;
+        z-index: 30;
+      }
+
+      .drawer {
+        background: #fff;
+        width: 100%;
+        height: 100%;
+        border-radius: 0;
+        padding: 20px 14px;
+        max-height: 100vh;
+        overflow: auto;
+      }
+
+      .drawer-price {
+        margin: 10px 0;
+        font-size: 16px;
+        color: #2b2824;
+      }
+
+      .drawer-photo {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        border-radius: 14px;
+        margin-bottom: 12px;
+      }
+
+      .drawer-amenities {
+        margin: 10px 0;
+      }
+
+      .drawer-amenities h4 {
+        margin: 0 0 8px;
+        font-size: 15px;
+      }
+
+      .drawer-amenities ul {
+        margin: 0;
+        padding-left: 18px;
+        color: #4e4a44;
+        display: grid;
+        gap: 4px;
+      }
+
+      .show {
+        display: flex;
+      }
+
+      @keyframes rise {
+        to {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      @media (min-width: 768px) {
+        .shell {
+          padding: 18px;
+        }
+
+        .grid-wrap {
+          grid-template-columns: 1fr 1fr;
+        }
+
+        .catalog-content {
+          grid-template-columns: 1.4fr 1fr;
+        }
+
+        .map {
+          min-height: 420px;
+          position: sticky;
+          top: 84px;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        .grid-wrap {
+          grid-template-columns: 1fr 1fr 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="topbar">
+        <button class="logo">airbnb</button>
+        <input id="search" class="search" placeholder="Search destinations" />
+        <button id="themeToggle" class="theme-toggle" aria-label="Switch to dark mode">Dark</button>
+        <button class="menu">ME</button>
+      </header>
+
+      <nav class="chips" id="chips"></nav>
+
+      <section>
+        <div id="homeGrid" class="grid-wrap"></div>
+      </section>
+
+      <section class="catalog">
+        <div class="catalog-top">
+          <strong id="resultsCount">0 stays found</strong>
+          <label>
+            Sort
+            <select id="sort" class="sort">
+              <option value="asc">Ascending price</option>
+              <option value="desc">Descending price</option>
+            </select>
+          </label>
+        </div>
+        <div class="catalog-content">
+          <div id="catalogGrid" class="grid-wrap" style="margin-top: 0"></div>
+          <div class="map">
+            <div id="mapCanvas" aria-label="Listings map"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="room-panel" id="roomPreview">
+        <h2 style="margin: 0 0 10px">Room Detail Preview</h2>
+        <div class="gallery" id="galleryText">
+          Room photo 1
+          <div class="controls">
+            <button id="prevPhoto">Prev</button>
+            <button id="nextPhoto">Next</button>
+          </div>
+        </div>
+        <h3 style="margin: 10px 0 4px" id="roomTitle">Seaside Loft</h3>
+        <div class="muted" id="roomMeta">4.92 stars - 72 reviews - Miami Beach</div>
+        <div style="margin-top: 10px" class="amenities" id="amenities"></div>
+        <div class="booking">
+          <strong id="nightPrice">$189 / night</strong>
+          <div class="guest-row">
+            <span>Guests</span>
+            <div class="stepper">
+              <button id="minusGuest">-</button>
+              <span id="guestCount">1</span>
+              <button id="plusGuest">+</button>
+            </div>
+          </div>
+          <button id="reservePreview" class="cta">Reserve</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="backdrop" class="backdrop">
+      <div class="drawer">
+        <img id="drawerImage" class="drawer-photo" src="" alt="Selected house" />
+        <h3 id="drawerTitle" style="margin-top: 0">Room</h3>
+        <p id="drawerText" class="muted"></p>
+        <div class="drawer-amenities">
+          <h4>Things offered by the host</h4>
+          <ul id="drawerAmenities"></ul>
+        </div>
+        <p id="drawerPrice" class="drawer-price"><strong>$0</strong> / night</p>
+        <button id="reserveDrawer" class="cta" style="height: 40px; margin-top: 0">Reserve</button>
+        <button id="closeDrawer" class="cta" style="height: 40px">Close</button>
+      </div>
+    </div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script>
+      const categories = ["All", "Beach", "Mansions", "Trending", "Cabins", "Lake", "Countryside"];
+      const listings = [
+        { id: "101", title: "Seaside Loft", location: "Miami Beach", category: "Beach", price: 189, rating: 4.92, image: "Ocean-front loft", imageUrl: "./images/listings/seaside-loft.jpg", ownerDescription: "Wake up to Atlantic light in a breezy loft designed for slow mornings and golden-hour evenings. Guests love having coffee on the private balcony while the ocean air rolls in, then walking just minutes to the sand without needing a car. Inside, you will find a cozy lounge corner, soft neutral textures, and a kitchen that is fully stocked for easy breakfasts before a beach day. If you are looking for a stay that feels calm, bright, and effortless from check-in to checkout, this is the one.", offerings: ["Wifi", "Kitchen", "Beach access", "Pool", "Self check-in"], coordinates: { lat: 25.7907, lng: -80.13 } },
+        { id: "102", title: "Palm Mansion", location: "Fort Lauderdale", category: "Mansions", price: 420, rating: 4.88, image: "Luxury villa", imageUrl: "./images/listings/palm-mansion.jpg", ownerDescription: "This palm-lined estate was built for unforgettable group stays, from long family lunches to late-night conversations by the pool. The open chef kitchen flows into generous indoor and outdoor dining spaces, so everyone can gather comfortably without feeling crowded. Bedrooms are spacious and private, while the living areas are warm, social, and perfect for celebrating milestones. Whether you are planning a reunion, birthday trip, or a premium getaway with friends, the home gives you both luxury and comfort.", offerings: ["Wifi", "Private pool", "BBQ grill", "Free parking", "Washer"], coordinates: { lat: 26.1224, lng: -80.1373 } },
+        { id: "103", title: "Urban Hideaway", location: "Wynwood", category: "Trending", price: 155, rating: 4.7, image: "Modern studio", imageUrl: "./images/listings/urban-hideaway.jpg", ownerDescription: "Stay in the heart of Wynwood while still having a quiet, thoughtfully designed studio to return to each night. You can walk to galleries, coffee spots, and local restaurants in minutes, then unwind in a light-filled space with curated decor and city views. The layout makes great use of every corner, with a dedicated work area, practical kitchen setup, and relaxing sleeping zone. It is an ideal choice for solo travelers or couples who want a stylish base close to the city’s energy.", offerings: ["Wifi", "Workspace", "Kitchen", "Elevator", "Air conditioning"], coordinates: { lat: 25.8004, lng: -80.1996 } },
+        { id: "104", title: "Cedar Cabin", location: "Blue Ridge", category: "Cabins", price: 132, rating: 4.81, image: "Forest cabin", imageUrl: "./images/listings/cedar-cabin.jpg", ownerDescription: "Tucked into the trees, this cedar cabin offers the kind of mountain escape where time naturally slows down. Spend the day hiking nearby trails, then come back to the stone fireplace, warm wood interiors, and a deck made for stargazing at night. The home balances rustic charm with comfort, giving you cozy shared spaces plus peaceful corners to read or recharge. It is perfect for couples, families, or friends who want nature, privacy, and a true cabin atmosphere.", offerings: ["Wifi", "Indoor fireplace", "Hot tub", "Free parking", "Pet friendly"], coordinates: { lat: 34.8639, lng: -84.3241 } },
+        { id: "105", title: "Lakeside Nest", location: "Lake Tahoe", category: "Lake", price: 208, rating: 4.95, image: "Lake house", imageUrl: "./images/listings/lakeside-nest.jpg", ownerDescription: "Enjoy front-row lake views from sunrise to sunset in a bright waterfront home built for cozy, memory-filled stays. Mornings start with calm water and coffee on the deck, afternoons are ideal for paddling or exploring nearby alpine spots, and evenings end by the fire with a full sky of color over the lake. The interiors are open, warm, and practical for families or small groups, with room to gather and room to rest. If you want a classic Tahoe experience with comfort and scenery, this stay delivers both.", offerings: ["Wifi", "Lake access", "Kayaks", "Fireplace", "Kitchen"], coordinates: { lat: 39.0968, lng: -120.0324 } },
+        { id: "106", title: "Olive Garden Home", location: "Napa Valley", category: "Countryside", price: 176, rating: 4.76, image: "Countryside retreat", imageUrl: "./images/listings/olive-garden-home.jpg", ownerDescription: "Set among vineyards and olive groves, this home invites you to slow down and enjoy the rhythm of countryside living. The shaded courtyard is perfect for long lunches, evening wine, and quiet mornings with birdsong instead of traffic. Inside, the design blends rustic textures with modern comfort, creating a space that feels both elegant and relaxed. It is a wonderful base for winery days, scenic drives, and anyone looking to disconnect in a peaceful, beautiful setting.", offerings: ["Wifi", "Patio", "Kitchen", "Free parking", "Air conditioning"], coordinates: { lat: 38.5025, lng: -122.2654 } }
+      ];
+
+      const roomPhotos = [
+        "./images/rooms/room-1.jpg",
+        "./images/rooms/room-2.jpg",
+        "./images/rooms/room-3.jpg"
+      ];
+      const roomAmenities = ["Wifi", "Kitchen", "Free parking", "Washer", "Air conditioning", "Workspace"];
+
+      const chipsEl = document.getElementById("chips");
+      const homeGridEl = document.getElementById("homeGrid");
+      const catalogGridEl = document.getElementById("catalogGrid");
+      const searchEl = document.getElementById("search");
+      const sortEl = document.getElementById("sort");
+      const resultsCountEl = document.getElementById("resultsCount");
+      const themeToggleEl = document.getElementById("themeToggle");
+
+      const galleryTextEl = document.getElementById("galleryText");
+      const prevPhotoEl = document.getElementById("prevPhoto");
+      const nextPhotoEl = document.getElementById("nextPhoto");
+      const amenitiesEl = document.getElementById("amenities");
+      const guestCountEl = document.getElementById("guestCount");
+      const minusGuestEl = document.getElementById("minusGuest");
+      const plusGuestEl = document.getElementById("plusGuest");
+      const reservePreviewEl = document.getElementById("reservePreview");
+
+      const backdropEl = document.getElementById("backdrop");
+      const closeDrawerEl = document.getElementById("closeDrawer");
+      const drawerTitleEl = document.getElementById("drawerTitle");
+      const drawerTextEl = document.getElementById("drawerText");
+      const drawerImageEl = document.getElementById("drawerImage");
+      const drawerAmenitiesEl = document.getElementById("drawerAmenities");
+      const drawerPriceEl = document.getElementById("drawerPrice");
+      const reserveDrawerEl = document.getElementById("reserveDrawer");
+
+      let activeCategory = "All";
+      let searchText = "";
+      let sortOrder = "asc";
+      let photoIndex = 0;
+      let guests = 1;
+      let selectedListing = null;
+      let map;
+      let mapMarkersLayer;
+
+      function applyTheme(mode) {
+        const isDark = mode === "dark";
+        document.body.classList.toggle("dark-theme", isDark);
+        themeToggleEl.textContent = isDark ? "Light" : "Dark";
+        themeToggleEl.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+      }
+
+      function initializeTheme() {
+        const savedTheme = localStorage.getItem("theme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          applyTheme(savedTheme);
+          return;
+        }
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        applyTheme(prefersDark ? "dark" : "light");
+      }
+
+      function cardTemplate(item, delay) {
+        return `
+          <article class="card" style="animation-delay:${delay}ms" data-id="${item.id}">
+            <div class="hero">
+              <img src="${item.imageUrl}" alt="${item.title}" />
+              <span>${item.image}</span>
+            </div>
+            <div class="row">
+              <div>
+                <div class="title">${item.title}</div>
+                <div class="muted">${item.location}</div>
+                <div class="price"><strong>$${item.price}</strong> / night</div>
+              </div>
+              <strong>${item.rating.toFixed(2)} *</strong>
+            </div>
+          </article>`;
+      }
+
+      function filteredListings() {
+        return listings.filter((item) => {
+          const byCategory = activeCategory === "All" || item.category === activeCategory;
+          const text = (item.title + " " + item.location).toLowerCase();
+          const bySearch = text.includes(searchText.toLowerCase().trim());
+          return byCategory && bySearch;
+        });
+      }
+
+      function renderChips() {
+        chipsEl.innerHTML = categories
+          .map(
+            (cat) =>
+              `<button class="chip ${cat === activeCategory ? "active" : ""}" data-cat="${cat}">${cat}</button>`
+          )
+          .join("");
+      }
+
+      function renderHome() {
+        const data = filteredListings();
+        homeGridEl.innerHTML = data.map((item, i) => cardTemplate(item, i * 40)).join("");
+        attachCardEvents();
+      }
+
+      function renderCatalog() {
+        const base = [...filteredListings()].sort((a, b) =>
+          sortOrder === "asc" ? a.price - b.price : b.price - a.price
+        );
+        resultsCountEl.textContent = `${base.length} stays found`;
+        catalogGridEl.innerHTML = base.map((item, i) => cardTemplate(item, i * 40)).join("");
+        attachCardEvents();
+        renderMapMarkers(base);
+      }
+
+      function initializeMap() {
+        const firstListingWithCoordinates = listings.find((item) => item.coordinates);
+        const startCoordinates = firstListingWithCoordinates ? [firstListingWithCoordinates.coordinates.lat, firstListingWithCoordinates.coordinates.lng] : [25.7907, -80.13];
+        map = L.map("mapCanvas", { zoomControl: true }).setView(startCoordinates, 6);
+
+        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+        }).addTo(map);
+
+        mapMarkersLayer = L.layerGroup().addTo(map);
+      }
+
+      function renderMapMarkers(items) {
+        if (!map || !mapMarkersLayer) return;
+
+        mapMarkersLayer.clearLayers();
+
+        const markers = items
+          .filter((item) => item.coordinates)
+          .map((item) => {
+            const marker = L.marker([item.coordinates.lat, item.coordinates.lng]);
+            marker.bindPopup(`<strong>${item.title}</strong><br/>${item.location}<br/>$${item.price} / night`);
+            marker.on("click", () => {
+              selectedListing = item;
+              drawerImageEl.src = item.imageUrl;
+              drawerImageEl.alt = `${item.title} photo`;
+              drawerTitleEl.textContent = item.title;
+              drawerTextEl.textContent = item.ownerDescription;
+              drawerAmenitiesEl.innerHTML = item.offerings.map((offering) => `<li>${offering}</li>`).join("");
+              drawerPriceEl.innerHTML = `<strong>$${item.price}</strong> / night`;
+              backdropEl.classList.add("show");
+            });
+            marker.addTo(mapMarkersLayer);
+            return marker;
+          });
+
+        if (markers.length === 0) return;
+
+        const group = L.featureGroup(markers);
+        map.fitBounds(group.getBounds().pad(0.2));
+      }
+
+      function navigateToCheckout(item) {
+        const bookingItem = item || selectedListing || filteredListings()[0] || listings[0];
+        if (!bookingItem) return;
+        const params = new URLSearchParams({
+          roomId: bookingItem.id,
+          title: bookingItem.title,
+          price: String(bookingItem.price),
+          nights: "2",
+          guests: String(guests),
+        });
+        window.location.href = `./checkout.html?${params.toString()}`;
+      }
+
+      function renderAmenities() {
+        amenitiesEl.innerHTML = roomAmenities.map((x) => `<div class="amenity">${x}</div>`).join("");
+      }
+
+      function renderPhoto() {
+        galleryTextEl.style.backgroundImage = `linear-gradient(to top, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.1)), url(${roomPhotos[photoIndex]})`;
+        galleryTextEl.childNodes[0].textContent = `Room photo ${photoIndex + 1} `;
+      }
+
+      function attachCardEvents() {
+        document.querySelectorAll(".card").forEach((node) => {
+          node.addEventListener("click", () => {
+            const item = listings.find((x) => x.id === node.getAttribute("data-id"));
+            if (!item) return;
+            selectedListing = item;
+            drawerImageEl.src = item.imageUrl;
+            drawerImageEl.alt = `${item.title} photo`;
+            drawerTitleEl.textContent = item.title;
+            drawerTextEl.textContent = item.ownerDescription;
+            drawerAmenitiesEl.innerHTML = item.offerings.map((offering) => `<li>${offering}</li>`).join("");
+            drawerPriceEl.innerHTML = `<strong>$${item.price}</strong> / night`;
+            backdropEl.classList.add("show");
+          });
+        });
+      }
+
+      chipsEl.addEventListener("click", (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLElement)) return;
+        const cat = target.getAttribute("data-cat");
+        if (!cat) return;
+        activeCategory = cat;
+        renderChips();
+        renderHome();
+        renderCatalog();
+      });
+
+      searchEl.addEventListener("input", (event) => {
+        searchText = event.target.value;
+        renderHome();
+        renderCatalog();
+      });
+
+      sortEl.addEventListener("change", (event) => {
+        sortOrder = event.target.value;
+        renderCatalog();
+      });
+
+      prevPhotoEl.addEventListener("click", () => {
+        photoIndex = (photoIndex - 1 + roomPhotos.length) % roomPhotos.length;
+        renderPhoto();
+      });
+
+      nextPhotoEl.addEventListener("click", () => {
+        photoIndex = (photoIndex + 1) % roomPhotos.length;
+        renderPhoto();
+      });
+
+      minusGuestEl.addEventListener("click", () => {
+        guests = Math.max(1, guests - 1);
+        guestCountEl.textContent = String(guests);
+      });
+
+      plusGuestEl.addEventListener("click", () => {
+        guests = Math.min(6, guests + 1);
+        guestCountEl.textContent = String(guests);
+      });
+
+      reserveDrawerEl.addEventListener("click", () => {
+        navigateToCheckout(selectedListing);
+      });
+
+      reservePreviewEl.addEventListener("click", () => {
+        navigateToCheckout(selectedListing);
+      });
+
+      closeDrawerEl.addEventListener("click", () => backdropEl.classList.remove("show"));
+      backdropEl.addEventListener("click", (event) => {
+        if (event.target === backdropEl) backdropEl.classList.remove("show");
+      });
+
+      themeToggleEl.addEventListener("click", () => {
+        const nextTheme = document.body.classList.contains("dark-theme") ? "light" : "dark";
+        applyTheme(nextTheme);
+        localStorage.setItem("theme", nextTheme);
+      });
+
+      initializeTheme();
+      initializeMap();
+      renderChips();
+      renderHome();
+      renderCatalog();
+      renderAmenities();
+      renderPhoto();
+    </script>
+  </body>
+</html>

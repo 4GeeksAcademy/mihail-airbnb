@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Checkout | Airbnb Showcase</title>
+    <style>
+      :root {
+        --bg: #fff8f2;
+        --surface: #ffffff;
+        --text: #1f1f1b;
+        --muted: #6a665f;
+        --border: #ece8e2;
+        --brand: #ff385c;
+        --shadow: 0 16px 40px rgba(46, 35, 27, 0.1);
+      }
+
+      body.dark-theme {
+        --bg: #12151a;
+        --surface: #1b2128;
+        --text: #f2f5f7;
+        --muted: #a7b2bc;
+        --border: #2d3844;
+        --brand: #ff5b7d;
+        --shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: "Avenir Next", "Segoe UI", sans-serif;
+        background: radial-gradient(circle at 20% -20%, #ffd8ca 0%, transparent 40%),
+          radial-gradient(circle at 90% 0%, #ffeec7 0%, transparent 35%), var(--bg);
+        color: var(--text);
+      }
+
+      .shell {
+        min-height: 100vh;
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 20px 14px 30px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 14px;
+      }
+
+      .back {
+        border: 1px solid #d9d4ce;
+        background: #fff;
+        color: var(--text);
+        border-radius: 999px;
+        padding: 9px 14px;
+        font-weight: 700;
+        cursor: pointer;
+        text-decoration: none;
+        transition: transform 0.16s ease, box-shadow 0.2s ease;
+      }
+
+      .back:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(46, 35, 27, 0.12);
+      }
+
+      .theme-toggle {
+        border: 1px solid #d9d4ce;
+        background: #fff;
+        color: var(--text);
+        border-radius: 999px;
+        height: 40px;
+        padding: 0 12px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 18px;
+        padding: 16px;
+        box-shadow: var(--shadow);
+      }
+
+      h1 {
+        margin: 6px 0 14px;
+        font-size: 28px;
+      }
+
+      .muted {
+        color: var(--muted);
+      }
+
+      .summary {
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 12px;
+        margin-bottom: 14px;
+      }
+
+      .summary p {
+        margin: 6px 0;
+      }
+
+      label {
+        display: block;
+        font-size: 14px;
+        font-weight: 700;
+        margin: 14px 0 6px;
+      }
+
+      input,
+      select {
+        width: 100%;
+        height: 42px;
+        border: 1px solid #d9d4ce;
+        border-radius: 10px;
+        background: #fff;
+        color: var(--text);
+        padding: 0 10px;
+      }
+
+      .date-grid {
+        display: grid;
+        gap: 10px;
+      }
+
+      @media (min-width: 700px) {
+        .date-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .payment-options {
+        display: grid;
+        gap: 8px;
+        margin-top: 8px;
+      }
+
+      .card-details-grid {
+        display: grid;
+        gap: 10px;
+      }
+
+      @media (min-width: 700px) {
+        .card-details-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+      }
+
+      .payment-option {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px;
+      }
+
+      .payment-option input {
+        width: auto;
+        height: auto;
+        margin: 0;
+      }
+
+      .cta {
+        margin-top: 16px;
+        width: 100%;
+        height: 44px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--brand);
+        color: #fff;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.16s ease, box-shadow 0.2s ease;
+      }
+
+      .cta:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 18px rgba(255, 56, 92, 0.28);
+      }
+
+      .cta:active {
+        transform: translateY(0);
+      }
+
+      .back:focus-visible,
+      .theme-toggle:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      .cta:focus-visible {
+        outline: 3px solid #ffb5c4;
+        outline-offset: 2px;
+      }
+
+      body.dark-theme .back,
+      body.dark-theme .theme-toggle,
+      body.dark-theme input,
+      body.dark-theme select {
+        background: #202832;
+        color: var(--text);
+        border-color: #3a4755;
+      }
+
+      body.dark-theme .payment-option {
+        border-color: #3a4755;
+        background: #202832;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="topbar">
+        <a class="back" href="./airbnb-showcase.html">Back</a>
+        <button id="themeToggle" class="theme-toggle" aria-label="Switch to dark mode">Dark</button>
+      </div>
+
+      <div class="card">
+        <h1>Checkout</h1>
+        <p class="muted">Complete your reservation details.</p>
+
+        <div class="summary">
+          <p><strong id="stayTitle">Selected stay</strong></p>
+          <p><span id="stayPrice">$0</span> / night</p>
+          <p><span id="stayGuests">1</span> guest(s) - <span id="stayNights">2</span> night(s)</p>
+          <p><strong>Total: <span id="stayTotal">$0</span></strong></p>
+        </div>
+
+        <form id="checkoutForm">
+          <label for="fullName">Full name</label>
+          <input id="fullName" name="fullName" type="text" placeholder="Enter your full name" required />
+
+          <div class="date-grid">
+            <div>
+              <label for="checkInDate">Check-in date</label>
+              <input id="checkInDate" name="checkInDate" type="date" required />
+            </div>
+            <div>
+              <label for="checkOutDate">Check-out date</label>
+              <input id="checkOutDate" name="checkOutDate" type="date" required />
+            </div>
+          </div>
+
+          <label for="nightCount">Number of nights</label>
+          <input id="nightCount" name="nightCount" type="number" min="1" max="30" value="2" required />
+
+          <label>Payment method</label>
+          <div class="payment-options">
+            <label class="payment-option"><input type="radio" name="paymentMethod" value="Credit Card" checked />Credit Card</label>
+            <label class="payment-option"><input type="radio" name="paymentMethod" value="Debit Card" />Debit Card</label>
+            <label class="payment-option"><input type="radio" name="paymentMethod" value="PayPal" />PayPal</label>
+          </div>
+
+          <label for="cardNumber">Card number</label>
+          <input id="cardNumber" name="cardNumber" type="text" inputmode="numeric" maxlength="19" placeholder="1234 5678 9012 3456" required />
+
+          <div class="card-details-grid">
+            <div>
+              <label for="expiryDate">Expiry date</label>
+              <input
+                id="expiryDate"
+                name="expiryDate"
+                type="text"
+                inputmode="numeric"
+                placeholder="MM/YY"
+                pattern="^(0[1-9]|1[0-2])\/([0-9]{2})$"
+                maxlength="5"
+                title="Use MM/YY format (example: 09/27)"
+                required
+              />
+            </div>
+            <div>
+              <label for="cvv">CVV</label>
+              <input id="cvv" name="cvv" type="password" inputmode="numeric" minlength="3" maxlength="4" placeholder="123" required />
+            </div>
+          </div>
+
+          <button type="submit" class="cta">Confirm Reservation</button>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      const themeToggleEl = document.getElementById("themeToggle");
+      const checkoutFormEl = document.getElementById("checkoutForm");
+      const checkInDateEl = document.getElementById("checkInDate");
+      const checkOutDateEl = document.getElementById("checkOutDate");
+      const nightCountEl = document.getElementById("nightCount");
+      const stayTitleEl = document.getElementById("stayTitle");
+      const stayPriceEl = document.getElementById("stayPrice");
+      const stayGuestsEl = document.getElementById("stayGuests");
+      const stayNightsEl = document.getElementById("stayNights");
+      const stayTotalEl = document.getElementById("stayTotal");
+
+      const bookingState = {
+        title: "Selected stay",
+        price: 0,
+        guests: 1,
+        nights: 2,
+      };
+
+      function addDaysToDate(dateValue, daysToAdd) {
+        const nextDate = new Date(dateValue);
+        nextDate.setDate(nextDate.getDate() + daysToAdd);
+        return nextDate.toISOString().split("T")[0];
+      }
+
+      function getNightsFromDates(checkInValue, checkOutValue) {
+        const checkInDate = new Date(checkInValue);
+        const checkOutDate = new Date(checkOutValue);
+        const dayInMs = 1000 * 60 * 60 * 24;
+        return Math.round((checkOutDate - checkInDate) / dayInMs);
+      }
+
+      function refreshSummary() {
+        const total = bookingState.price * bookingState.nights;
+        stayTitleEl.textContent = bookingState.title;
+        stayPriceEl.textContent = `$${bookingState.price}`;
+        stayGuestsEl.textContent = String(bookingState.guests);
+        stayNightsEl.textContent = String(bookingState.nights);
+        stayTotalEl.textContent = `$${total}`;
+      }
+
+      function syncNightsFromDates() {
+        const calculatedNights = getNightsFromDates(checkInDateEl.value, checkOutDateEl.value);
+        if (calculatedNights < 1) {
+          const fallbackCheckOut = addDaysToDate(checkInDateEl.value, 1);
+          checkOutDateEl.value = fallbackCheckOut;
+          bookingState.nights = 1;
+          nightCountEl.value = "1";
+          refreshSummary();
+          return;
+        }
+
+        bookingState.nights = calculatedNights;
+        nightCountEl.value = String(calculatedNights);
+        refreshSummary();
+      }
+
+      function syncDatesFromNights() {
+        let nights = Number(nightCountEl.value || "1");
+        if (!Number.isFinite(nights) || nights < 1) {
+          nights = 1;
+        }
+        if (nights > 30) {
+          nights = 30;
+        }
+
+        bookingState.nights = nights;
+        nightCountEl.value = String(nights);
+        checkOutDateEl.value = addDaysToDate(checkInDateEl.value, nights);
+        refreshSummary();
+      }
+
+      function applyTheme(mode) {
+        const isDark = mode === "dark";
+        document.body.classList.toggle("dark-theme", isDark);
+        themeToggleEl.textContent = isDark ? "Light" : "Dark";
+        themeToggleEl.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+      }
+
+      function initializeTheme() {
+        const savedTheme = localStorage.getItem("theme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          applyTheme(savedTheme);
+          return;
+        }
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        applyTheme(prefersDark ? "dark" : "light");
+      }
+
+      function readBookingFromQuery() {
+        const params = new URLSearchParams(window.location.search);
+        bookingState.title = params.get("title") || "Selected stay";
+        bookingState.price = Number(params.get("price") || "0");
+        bookingState.guests = Number(params.get("guests") || "1");
+        bookingState.nights = Number(params.get("nights") || "2");
+
+        if (!Number.isFinite(bookingState.nights) || bookingState.nights < 1) {
+          bookingState.nights = 2;
+        }
+
+        const today = new Date();
+        const checkIn = today.toISOString().split("T")[0];
+        checkInDateEl.value = checkIn;
+        checkOutDateEl.value = addDaysToDate(checkIn, bookingState.nights);
+        nightCountEl.value = String(bookingState.nights);
+
+        checkInDateEl.min = checkIn;
+        checkOutDateEl.min = addDaysToDate(checkIn, 1);
+
+        refreshSummary();
+      }
+
+      themeToggleEl.addEventListener("click", () => {
+        const nextTheme = document.body.classList.contains("dark-theme") ? "light" : "dark";
+        applyTheme(nextTheme);
+        localStorage.setItem("theme", nextTheme);
+      });
+
+      checkInDateEl.addEventListener("change", () => {
+        checkOutDateEl.min = addDaysToDate(checkInDateEl.value, 1);
+        syncNightsFromDates();
+      });
+
+      checkOutDateEl.addEventListener("change", () => {
+        syncNightsFromDates();
+      });
+
+      nightCountEl.addEventListener("change", () => {
+        syncDatesFromNights();
+      });
+
+      checkoutFormEl.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const formData = new FormData(checkoutFormEl);
+        const name = formData.get("fullName");
+        const paymentMethod = formData.get("paymentMethod");
+        const checkIn = formData.get("checkInDate");
+        const checkOut = formData.get("checkOutDate");
+        const nights = formData.get("nightCount");
+        alert(`Thanks ${name}! Your reservation for ${nights} night(s), from ${checkIn} to ${checkOut}, was confirmed with ${paymentMethod}.`);
+      });
+
+      initializeTheme();
+      readBookingFromQuery();
+    </script>
+  </body>
+</html>

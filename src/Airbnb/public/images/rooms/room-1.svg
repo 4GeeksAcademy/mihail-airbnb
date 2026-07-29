@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800">
+  <defs>
+    <linearGradient id="r1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fddfcf"/>
+      <stop offset="100%" stop-color="#f9b7a7"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#r1)"/>
+  <rect x="120" y="420" width="960" height="270" rx="22" fill="#f7eee7"/>
+  <rect x="200" y="470" width="560" height="140" rx="16" fill="#e8ddd3"/>
+  <rect x="230" y="490" width="200" height="70" rx="12" fill="#f2c8ba"/>
+  <text x="70" y="740" font-size="56" fill="#7b4d44" font-family="Arial">Room View 1</text>
+</svg>
