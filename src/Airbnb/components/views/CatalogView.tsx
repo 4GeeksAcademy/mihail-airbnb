@@ -2,29 +2,42 @@
 
 import { useMemo, useState } from "react";
 
+import { CategoryFilter } from "@/components/CategoryFilter";
 import { ListingGrid } from "@/components/ListingGrid";
 import { ListingQuickViewModal } from "@/components/ListingQuickViewModal";
 import { MapPlaceholder } from "@/components/MapPlaceholder";
 import { ResultsHeader } from "@/components/ResultsHeader";
 import { TopNav } from "@/components/TopNav";
-import { listings, roomsById } from "@/lib/mockData";
+import { filterListings } from "@/lib/listingFilters";
+import { categories, listings, roomsById } from "@/lib/mockData";
 import type { Room } from "@/types/room";
 
 export const CatalogView = () => {
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const [searchValue, setSearchValue] = useState("");
+  const [activeCategory, setActiveCategory] = useState("All");
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null);
 
+  const filteredListings = useMemo(() => {
+    return filterListings(listings, searchValue, activeCategory);
+  }, [searchValue, activeCategory]);
+
   const sortedListings = useMemo(() => {
-    return [...listings].sort((a, b) => {
+    return [...filteredListings].sort((a, b) => {
       return sortOrder === "asc"
         ? a.pricePerNight - b.pricePerNight
         : b.pricePerNight - a.pricePerNight;
     });
-  }, [sortOrder]);
+  }, [filteredListings, sortOrder]);
 
   return (
     <main className="min-h-screen bg-background">
-      <TopNav searchValue="" onSearchChange={() => undefined} />
+      <TopNav searchValue={searchValue} onSearchChange={setSearchValue} />
+      <CategoryFilter
+        categories={["All", ...categories]}
+        activeCategory={activeCategory}
+        onSelectCategory={setActiveCategory}
+      />
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-4 px-4 py-4 md:flex-row md:px-6">
         <div className="md:w-3/5">
           <ResultsHeader
@@ -38,7 +51,10 @@ export const CatalogView = () => {
           />
         </div>
         <div className="md:w-2/5">
-          <MapPlaceholder />
+          <MapPlaceholder
+            listings={sortedListings}
+            onSelectListing={(listingId) => setSelectedRoom(roomsById[listingId] ?? null)}
+          />
         </div>
       </section>
 

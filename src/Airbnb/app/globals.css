@@ -1,12 +1,23 @@
 @import "tailwindcss";
 
 :root {
-  --background: #fffaf4;
+  --background: #fff8f2;
   --surface: #ffffff;
   --foreground: #1f1f1b;
   --muted: #6a665f;
+  --border: #ece8e2;
   --brand: #ff385c;
-  --brand-soft: #ffe2d7;
+  --brand-soft: #ffe3da;
+}
+
+body.dark-theme {
+  --background: #12151a;
+  --surface: #1b2128;
+  --foreground: #f2f5f7;
+  --muted: #a7b2bc;
+  --border: #2d3844;
+  --brand: #ff5b7d;
+  --brand-soft: #2c1f24;
 }
 
 @theme inline {
@@ -14,19 +25,55 @@
   --color-surface: var(--surface);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
+  --color-border: var(--border);
   --color-brand: var(--brand);
   --color-brand-soft: var(--brand-soft);
   --font-sans: var(--font-body);
 }
 
 body {
+  margin: 0;
   background: var(--background);
+  background-image:
+    radial-gradient(circle at 20% -20%, #ffd8ca 0%, transparent 40%),
+    radial-gradient(circle at 90% 0%, #ffeec7 0%, transparent 35%);
   color: var(--foreground);
   font-family: var(--font-body), sans-serif;
+}
+
+body.dark-theme {
+  background-image:
+    radial-gradient(circle at 20% -20%, rgba(255, 91, 125, 0.2) 0%, transparent 35%),
+    radial-gradient(circle at 90% 0%, rgba(90, 126, 255, 0.15) 0%, transparent 35%);
 }
 
 h1,
 h2,
 h3 {
   font-family: var(--font-heading), serif;
+}
+
+.topbar {
+  border-color: var(--border);
+}
+
+.topbar-input,
+.topbar-control {
+  border-color: color-mix(in oklab, var(--border), #c8c0b8 30%);
+}
+
+.topbar-input:focus-visible,
+.topbar-control:focus-visible {
+  outline: 3px solid color-mix(in oklab, var(--brand), white 55%);
+  outline-offset: 1px;
+}
+
+body.dark-theme .topbar {
+  background: color-mix(in oklab, var(--surface), black 8%);
+}
+
+body.dark-theme .topbar-input,
+body.dark-theme .topbar-control {
+  background: color-mix(in oklab, var(--surface), black 6%);
+  color: var(--foreground);
 }

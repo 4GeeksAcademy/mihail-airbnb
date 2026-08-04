@@ -2,36 +2,21 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { AmenitiesGrid } from "@/components/AmenitiesGrid";
 import { BookingCard } from "@/components/BookingCard";
 import { HostInfoRow } from "@/components/HostInfoRow";
 import { ListingHeader } from "@/components/ListingHeader";
 import { roomsById } from "@/lib/mockData";
-import type { Room } from "@/types/room";
 
 type RoomDetailViewProps = {
   roomId: string;
 };
 
 export const RoomDetailView = ({ roomId }: RoomDetailViewProps) => {
-  const [loading, setLoading] = useState(true);
-  const [room, setRoom] = useState<Room | null>(null);
+  const room = roomsById[roomId] ?? null;
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setRoom(roomsById[roomId] ?? null);
-      setLoading(false);
-    }, 1000);
-
-    return () => clearTimeout(timer);
-  }, [roomId]);
-
-  if (loading) {
-    return <main className="p-4 text-sm text-muted">Loading room details...</main>;
-  }
 
   if (!room) {
     return <main className="p-4 text-sm text-muted">Room not found.</main>;
